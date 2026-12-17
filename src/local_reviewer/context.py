@@ -86,7 +86,8 @@ def _ref_exists(root: Path, ref: str) -> bool:
 def _resolve_base(root: Path, requested: str | None) -> str:
     if requested:
         candidates = [requested]
-        if not requested.startswith("origin/"):
+        remote_branch = _git(root, "show-ref", "--verify", f"refs/remotes/origin/{requested}", check=False)
+        if not requested.startswith("origin/") and remote_branch:
             candidates.insert(0, f"origin/{requested}")
     else:
         candidates = ["origin/test", "origin/development", "origin/main", "origin/master"]

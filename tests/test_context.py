@@ -50,6 +50,23 @@ class ContextTests(unittest.TestCase):
         self.assertEqual(context.merge_base, git(self.root, "rev-parse", "main"))
         self.assertIn("change value", context.commit_summary)
 
+    def test_relative_base_is_not_resolved_against_origin_head(self):
+        remote = tempfile.TemporaryDirectory()
+        self.addCleanup(remote.cleanup)
+        git(Path(remote.name), "init", "--bare", "-b", "main")
+        git(self.root, "remote", "add", "origin", remote.name)
+        (self.root / "app.py").write_text("value = 2\n")
+        git(self.root, "commit", "-qam", "second")
+        git(self.root, "push", "-q", "origin", "main")
+        git(self.root, "remote", "set-head", "origin", "main")
+        (self.root / "app.py").write_text("value = 3\n")
+        git(self.root, "commit", "-qam", "third")
+
+        context = collect_context(self.root, base="HEAD~1", auto_pull_request=False)
+
+        self.assertEqual(context.base_ref, "HEAD~1")
+        self.assertEqual(context.merge_base, git(self.root, "rev-parse", "HEAD~1"))
+
     def test_uncommitted_scope_includes_untracked_files(self):
         (self.root / "app.py").write_text("value = 3\n")
         (self.root / "new.py").write_text("new = True\n")
