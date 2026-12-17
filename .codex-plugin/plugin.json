@@ -1,7 +1,7 @@
 {
   "name": "local-reviewer",
-  "version": "0.1.0+codex.20260906225607",
-  "description": "Run an x100-inspired, read-only local code review with Codex or Claude Code.",
+  "version": "0.2.0",
+  "description": "Run read-only local code reviews with Claude Code, Codex or Gemini, in one pass or with parallel risk lenses.",
   "author": {
     "name": "BenjaSantii",
     "url": "https://github.com/BenjaSantii"
