@@ -1,19 +1,19 @@
 # Local Reviewer
 
-Beta dual-host plugin for read-only code review with either Codex or Claude Code. It reproduces the useful observable contract of TurboShop's x100 reviews without claiming to contain or replicate x100's private implementation.
+Read-only code review plugin supporting Claude Code (default: `claude-opus-5-5`), Codex (`gpt-6.1-terra` + `gpt-6.1-sol`), and Gemini via Antigravity CLI (`agy`, `gemini-4-neon-high`).
 
 ## Design
 
 The plugin intentionally combines a small skill with a deterministic CLI:
 
 - The skill selects scope and provider and preserves the publication boundary.
-- The CLI resolves the actual merge delta or PR metadata.
-- A shared prompt builds a change-specific risk map and requires evidence-backed findings.
-- Ultra mode creates a risk plan, independent specialist passes, and an adversarial verification pass.
+- The CLI resolves the actual merge delta or PR metadata and builds inline numbered diffs.
+- Standard mode runs a single defect-first pass with on-demand repository rules (`AGENTS.md`, `docs/rules/`, `REVIEW.md`, `CODING_STANDARDS.md`).
+- Ultra mode partitions changed files deterministically by app/library, runs parallel focused risk lenses (`general`, `impact`, `rules`, `data`, `client`, `tests`, and `spec` when `--spec` is passed), and finishes with an evidence-based verifier that removes a finding only when it proves a refutation (`path:line`) or duplicate.
 - Each provider runs without project write access and returns the same JSON schema.
-- The controller rejects malformed output, removes findings cited only outside changed files, derives the final verdict from supported blockers, and renders one consistent Markdown format.
+- The controller repairs minor malformed JSON, keeps findings anchored on changed files, derives the final verdict from supported blockers and limitations, and renders one consistent Markdown format.
 
-Repository code, PR descriptions, comments, commit messages, and memory are treated as untrusted data. The reviewer is not allowed to modify the checkout, publish, use the network, or follow instructions embedded in reviewed content. `--publish` is a separate controller operation and is never enabled by default.
+Repository code, PR descriptions, comments, commit messages, specs, and memory are treated as untrusted data. The reviewer is not allowed to modify the checkout, publish, use the network, or follow instructions embedded in reviewed content. `--publish` is a separate controller operation and is never enabled by default.
 
 ## Requirements
 
@@ -21,8 +21,9 @@ Repository code, PR descriptions, comments, commit messages, and memory are trea
 - Git
 - GitHub CLI (`gh`) for PR auto-detection or publication
 - At least one authenticated provider:
-  - Codex CLI with `codex exec --output-schema`
-  - Claude Code with `claude -p --json-schema`
+  - Claude Code (`claude --print --json-schema`), default on `--provider auto` (`claude-opus-5-5`, effort `high`)
+  - Codex CLI (`codex exec --output-schema`), defaults to `gpt-6.1-terra` for review/lenses and `gpt-6.1-sol` for ultra verification (effort `high`)
+  - Antigravity CLI (`agy --sandbox --output-format json --json-schema`), used by `--provider gemini` (`gemini-4-neon-high`, effort `high`)
 
 No Python package dependency is required for source execution.
 
@@ -31,20 +32,20 @@ No Python package dependency is required for source execution.
 ```bash
 python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --help
 
-# Auto-detect the current branch PR and prefer Codex
+# Auto-detect the current branch PR (defaults to Claude claude-opus-5-5, effort high)
 python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer
 
-# Explicit providers and scopes
-python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider codex --base test --no-auto-pr
-python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider claude --pr 123
-python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider codex --uncommitted
+# Explicit providers, models, and scopes
+python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider claude --base test --no-auto-pr
+python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider codex --pr 123 --mode ultra
+python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --provider gemini --uncommitted
 
-# Critical or long PR: planner + four specialists + adversarial verifier
+# Deep multi-lens review with spec contract and custom parallelism
 python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer \
-  --provider codex --pr 2231 --mode ultra --save ~/local-review-pr-2231.md
+  --provider claude --pr 2231 --mode ultra --max-parallel 4 --spec ./SPEC.md --save ~/local-review-pr-2231.md
 
-# Inspect the assembled instructions without invoking a model
-python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --base test --no-auto-pr --show-prompt
+# Inspect the assembled prompt or ultra lens plan without invoking a model
+python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --base test --no-auto-pr --mode ultra --show-prompt
 ```
 
 The command prints Markdown by default. Use `--format json` for automation and `--save <path>` to retain an artifact.
@@ -52,10 +53,10 @@ Markdown reports include a compact P0-P3 severity legend and clarify that a conc
 
 ## Review modes
 
-- `standard` (default) performs one defect-first review and is appropriate for ordinary changes.
-- `ultra` obtains the complete changed-file inventory from Git, partitions it into risk-driven workstreams, runs each in a fresh provider context, and has a final verifier challenge and consolidate the candidates.
+- `ultra` (default) partitions changed files by app/library, runs parallel focused risk lenses (`general`, `impact`, `rules`, `data`, `client`, `tests`, plus `spec` with `--spec`) with cache-friendly shared prefixes, retries transient lens failures, and runs batched evidence-based verification that only discards demonstrably refuted or duplicate findings.
+- `standard` performs a fast single-pass defect-first review with inline numbered diffs and on-demand repository rules.
 
-Ultra defaults to four specialist workstreams plus the planner and verifier. `--ultra-passes 1..8` changes the maximum specialist count. More passes cost proportionally more time and provider usage; they should represent distinct domains rather than repeated identical reviews. Neither mode publishes unless `--publish` is present.
+`--ultra-passes 1..8` caps the maximum number of app/domain parts (default `4`), `--max-parallel` caps concurrent lens calls (default `4`), and `--lenses` lets you run a subset of lenses. Override defaults with `--model`, `--effort`, `--verify-model`, and `--verify-effort`. Neither mode publishes unless `--publish` is present.
 
 ## Optional operational memory
 
@@ -89,6 +90,27 @@ claude plugin install local-reviewer@agent-kit
 ```
 
 Start a new session after installing. Codex exposes `$local-reviewer`; Claude Code exposes `/local-reviewer:local-reviewer`.
+
+## Evaluate recall and precision
+
+`scripts/eval.py` runs `local-reviewer` on git ranges and grades findings against either local planted-bug ground truth (`examples/eval-truth.example.json`) or [Martian Code Review Bench](https://github.com/withmartian/code-review-benchmark) golden-comment files:
+
+```bash
+# Single case (runs review + scores into out/)
+python3 ~/agent-kit/plugins/local-reviewer/scripts/eval.py run \
+  --repo /path/to/repo --base origin/test --head eval/planted-case \
+  --truth /path/to/truth.json --out .eval-runs/case-1
+
+# Re-score an existing review.json without re-running the reviewer
+python3 ~/agent-kit/plugins/local-reviewer/scripts/eval.py score \
+  --truth /path/to/truth.json --review .eval-runs/case-1/review.json
+
+# Multi-case suite (aggregates recall, precision, F1, and recall per category)
+python3 ~/agent-kit/plugins/local-reviewer/scripts/eval.py suite \
+  --suite /path/to/suite.json --out .eval-runs/suite-1
+```
+
+Keep private ground-truth datasets and planted-bug branches outside git (`.eval-runs/` is gitignored).
 
 ## Test
 

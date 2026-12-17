@@ -1,14 +1,26 @@
 # Ultra review
 
-Ultra mode raises assurance through independent contexts, not by asking one model to be more aggressive.
+Ultra mode raises bug recall through deterministic app/library partitioning, parallel focused risk lenses with inline numbered diffs, and an evidence-based verifier.
 
 The controller performs:
 
-1. A risk survey that partitions every Git-changed file into cohesive workstreams.
-2. One fresh, read-only provider session per workstream, with tailored risks and permission to trace adjacent callers and callees.
-3. A fresh adversarial verifier that reopens the code, attempts to disprove every candidate, deduplicates root causes, corrects severity, and sweeps cross-workstream boundaries.
-4. Deterministic normalization that rejects citations outside the merge delta, unions attested file coverage, discloses missing coverage, and prevents approval when coverage is incomplete.
+1. Deterministic grouping of Git-changed files by app or library (sub-chunking large groups), capped by `--ultra-passes` (1..8, default 4).
+2. Parallel focused lens sessions per part (bounded by `--max-parallel`, default 4), each with read-only repo access and numbered diffs:
+   - `general`: line-by-line logic, units/money/time zones, state machines, and `-` vs `+` refactor regressions.
+   - `impact`: cross-file contracts, callers, consumers, registries, proxies, and gateways outside the diff.
+   - `rules`: on-demand checks against root `AGENTS.md`, matching `docs/rules/*.md`, touched `apps/<app>/AGENTS.md`, `REVIEW.md`, and `CODING_STANDARDS.md`.
+   - `data`: transactions, check-then-act locks, retry idempotency, side effects in transactions, N+1 queries, and PII.
+   - `client`: web/mobile parity, platform APIs, role screens, small screens, formatting, forms, and fetching.
+   - `tests`: whether tests actually fail on broken production behavior and whether required tests exist.
+   - `spec`: enabled automatically when `--spec <file>` is provided.
+3. One retry per failed lens; if a lens still fails, the remaining lenses continue and the gap is reported in `limitations` (preventing an `approve` verdict).
+4. A fresh evidence-based verifier (`--verify-model` / `--verify-effort`) that reads the repository for every candidate and classifies each as `confirmed`, `unverifiable`, `refuted`, or `duplicate`. Only `refuted` with quoted `path:line` proof removes a finding. If the verifier fails, candidate findings are preserved with a declared limitation.
+5. Deterministic normalization that keeps findings anchored on changed files, unions attested coverage, and derives the verdict from supported blockers and limitations.
 
-`--ultra-passes` controls the maximum number of specialist workstreams from 1 to 8; it does not include the planner and verifier. Prefer the default of 4. Use 6-8 only for changes with several independent applications or domains because runtime and provider usage grow linearly.
+Default models per provider (all at `high` effort):
 
-Ultra mode still does not execute tests or prove correctness by itself. Treat blockers as evidence-backed review candidates and declared limitations as part of the verdict. Publication remains a separate explicit `--publish` operation.
+- `claude` (default on `--provider auto`): `claude-opus-5-5` for lenses and verifier.
+- `codex`: `gpt-6.1-terra` for lenses, `gpt-6.1-sol` for verifier.
+- `gemini` (via `agy`): `gemini-4-neon-high` for lenses and verifier.
+
+Ultra mode does not execute tests by itself. Treat blockers as evidence-backed defects and declared limitations as part of the verdict. Publication remains a separate explicit `--publish` operation.
