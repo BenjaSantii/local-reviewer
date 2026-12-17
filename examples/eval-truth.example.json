@@ -1,0 +1,27 @@
+{
+  "bugs": [
+    {
+      "id": "B01",
+      "file": "apps/shops-backend/src/orders/orders.service.ts",
+      "lines": [84, 92],
+      "categories": ["data"],
+      "description": "Two sequential writes update order status and stock without a shared transaction, leaving stock decremented if the status update fails."
+    },
+    {
+      "id": "B02",
+      "file": "apps/shops-app/src/features/orders/order-row.tsx",
+      "lines": [41],
+      "categories": ["cross-file", "client"],
+      "description": "Consumer still reads order.totalPrice after backend renamed the response field to totalAmountClp."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "D01",
+      "file": "apps/shops-backend/src/orders/orders.controller.ts",
+      "lines": [22],
+      "description": "Intentional admin-only guard already applied at controller class level."
+    }
+  ],
+  "known_issues": []
+}

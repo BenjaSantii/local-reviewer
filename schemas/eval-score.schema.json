@@ -1,0 +1,21 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["comments"],
+  "properties": {
+    "comments": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "match", "valid", "why"],
+        "properties": {
+          "id": { "type": "string" },
+          "match": { "type": "string" },
+          "valid": { "type": ["boolean", "null"] },
+          "why": { "type": "string" }
+        }
+      }
+    }
+  }
+}

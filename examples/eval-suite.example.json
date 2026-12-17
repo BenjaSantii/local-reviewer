@@ -1,0 +1,18 @@
+{
+  "cases": [
+    {
+      "id": "turboshop-order-race",
+      "repo": "/path/to/TurboShop",
+      "base": "origin/test",
+      "head": "eval/planted-order-race",
+      "truth": "/path/to/private-evals/order-race/truth.json"
+    },
+    {
+      "id": "martian-calcom-sample",
+      "repo": "/path/to/cal.com",
+      "base": "BASE_SHA",
+      "head": "HEAD_SHA",
+      "truth": "/path/to/code-review-benchmark/offline/calcom-pr.json"
+    }
+  ]
+}
