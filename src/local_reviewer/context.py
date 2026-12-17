@@ -30,10 +30,19 @@ class ReviewContext:
     diff_stat: str
     commit_summary: str
     memory_path: str | None
+    diff_args: tuple[str, ...] = ()
+    untracked_files: tuple[str, ...] = ()
+    spec_path: str | None = None
+    spec_text: str | None = None
 
     def prompt_payload(self) -> str:
         payload = asdict(self)
         payload["changed_files"] = list(self.changed_files)
+        payload.pop("diff_args", None)
+        payload.pop("untracked_files", None)
+        payload.pop("spec_text", None)
+        if payload.get("spec_path") is None:
+            payload.pop("spec_path", None)
         return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
@@ -96,6 +105,18 @@ def _changed_files(root: Path, diff_args: Sequence[str]) -> tuple[str, ...]:
     return tuple(line for line in output.splitlines() if line)
 
 
+def _load_spec(spec: Path | None) -> tuple[str | None, str | None]:
+    if spec is None:
+        return None, None
+    resolved = spec.expanduser().resolve()
+    if not resolved.is_file():
+        raise LocalReviewerError(f"Spec file does not exist: {resolved}")
+    text = resolved.read_text(encoding="utf-8", errors="replace").strip()
+    if not text:
+        raise LocalReviewerError(f"Spec file is empty: {resolved}")
+    return str(resolved), text
+
+
 def _local_context(
     root: Path,
     *,
@@ -103,9 +124,12 @@ def _local_context(
     head: str,
     uncommitted: bool,
     memory_path: Path | None,
+    spec_path: str | None = None,
+    spec_text: str | None = None,
 ) -> ReviewContext:
     head_sha = _git(root, "rev-parse", f"{head}^{{commit}}")
     branch = _git(root, "branch", "--show-current") or head
+    untracked: tuple[str, ...] = ()
     if uncommitted:
         base_ref = head
         base_sha = head_sha
@@ -149,10 +173,21 @@ def _local_context(
         diff_stat=_git(root, "diff", "--stat", *diff_args),
         commit_summary=commit_summary,
         memory_path=str(memory_path) if memory_path else None,
+        diff_args=diff_args,
+        untracked_files=untracked,
+        spec_path=spec_path,
+        spec_text=spec_text,
     )
 
 
-def _pr_context(root: Path, number: int | None, memory_path: Path | None) -> ReviewContext:
+def _pr_context(
+    root: Path,
+    number: int | None,
+    memory_path: Path | None,
+    *,
+    spec_path: str | None = None,
+    spec_text: str | None = None,
+) -> ReviewContext:
     selector = str(number) if number is not None else ""
     fields = "number,title,body,url,baseRefName,baseRefOid,headRefName,headRefOid,author,commits"
     args = ["gh", "pr", "view"]
@@ -202,6 +237,10 @@ def _pr_context(root: Path, number: int | None, memory_path: Path | None) -> Rev
         diff_stat=_git(root, "diff", "--stat", *diff_args),
         commit_summary=commit_summary,
         memory_path=str(memory_path) if memory_path else None,
+        diff_args=diff_args,
+        untracked_files=(),
+        spec_path=spec_path,
+        spec_text=spec_text,
     )
 
 
@@ -214,6 +253,7 @@ def collect_context(
     auto_pull_request: bool = True,
     uncommitted: bool = False,
     memory: Path | None = None,
+    spec: Path | None = None,
 ) -> ReviewContext:
     root = repository_root(path)
     if uncommitted and pull_request is not None:
@@ -223,11 +263,12 @@ def collect_context(
         resolved_memory = resolved_memory.expanduser().resolve()
         if not resolved_memory.exists():
             raise LocalReviewerError(f"Memory path does not exist: {resolved_memory}")
+    spec_path, spec_text = _load_spec(spec)
     if pull_request is not None:
-        return _pr_context(root, pull_request, resolved_memory)
+        return _pr_context(root, pull_request, resolved_memory, spec_path=spec_path, spec_text=spec_text)
     if auto_pull_request and not uncommitted and base is None and head == "HEAD":
         try:
-            return _pr_context(root, None, resolved_memory)
+            return _pr_context(root, None, resolved_memory, spec_path=spec_path, spec_text=spec_text)
         except LocalReviewerError:
             pass
     return _local_context(
@@ -236,4 +277,6 @@ def collect_context(
         head=head,
         uncommitted=uncommitted,
         memory_path=resolved_memory,
+        spec_path=spec_path,
+        spec_text=spec_text,
     )

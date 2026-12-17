@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 import local_reviewer.context as context_module
 from local_reviewer.context import collect_context
+from local_reviewer.diff import render_numbered_diff
 
 
 def git(root: Path, *args: str) -> str:
@@ -90,6 +91,29 @@ class ContextTests(unittest.TestCase):
 
         self.assertEqual(len(context.changed_files), 105)
         self.assertIn("file-104.txt", context.changed_files)
+
+    def test_numbered_diff_prefixes_new_file_lines_and_loads_spec(self):
+        git(self.root, "switch", "-c", "feature")
+        (self.root / "app.py").write_text("value = 2\nextra = 3\n")
+        git(self.root, "add", "app.py")
+        git(self.root, "commit", "-m", "update app")
+        spec_file = self.root / "SPEC.md"
+        spec_file.write_text("# Contract\nMust keep value positive.\n")
+
+        context = collect_context(self.root, base="main", auto_pull_request=False, spec=spec_file)
+        rendered, truncated = render_numbered_diff(
+            Path(context.root),
+            context.diff_args,
+            context.changed_files,
+            untracked_files=context.untracked_files,
+        )
+
+        self.assertFalse(truncated)
+        self.assertIn("### `app.py`", rendered)
+        self.assertIn("      -value = 1", rendered)
+        self.assertIn("    1 +value = 2", rendered)
+        self.assertIn("    2 +extra = 3", rendered)
+        self.assertIn("Must keep value positive.", context.spec_text or "")
 
 
 if __name__ == "__main__":

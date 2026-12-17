@@ -72,9 +72,17 @@ class SchemaAndRenderTests(unittest.TestCase):
     def test_renders_x100_inspired_sections_and_stable_publish_marker(self):
         review, discarded = normalize_review(raw_review(), context().changed_files)
 
-        output = render_markdown(review, context(), provider="codex", discarded=discarded)
+        output = render_markdown(
+            review,
+            context(),
+            provider="claude",
+            discarded=discarded,
+            model="claude-opus-5-5",
+            effort="high",
+        )
 
-        self.assertIn("<!-- local-reviewer:codex:head456 -->", output)
+        self.assertIn("<!-- local-reviewer:claude:head456 -->", output)
+        self.assertIn("Model: `claude-opus-5-5` · effort `high`", output)
         self.assertIn("🔴 BLOCKERS:", output)
         self.assertIn("🟡 SUGERENCIAS DE DISEÑO Y REFACTOR:", output)
         self.assertIn("🟢 CUMPLIMIENTO Y EXTRAS:", output)

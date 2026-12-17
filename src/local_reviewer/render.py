@@ -32,11 +32,22 @@ def render_markdown(
     mode: str = "standard",
     pass_count: int = 1,
     discarded: list[str] | None = None,
+    model: str | None = None,
+    verify_model: str | None = None,
+    effort: str | None = None,
 ) -> str:
     run_id = str(uuid4())
     timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
     marker = f"<!-- local-reviewer:{provider}:{context.head_sha} -->"
     files_reviewed = len(set(review["coverage"]["files_reviewed"]) & set(context.changed_files))
+    model_line: list[str] = []
+    if model:
+        detail = f"`{model}`"
+        if verify_model and verify_model != model:
+            detail += f" (verify: `{verify_model}`)"
+        if effort:
+            detail += f" · effort `{effort}`"
+        model_line.append(f"- Model: {detail}")
     lines = [
         marker,
         f"# {context.title}",
@@ -50,6 +61,7 @@ def render_markdown(
         f"- Run: `{run_id}`",
         f"- Timestamp: `{timestamp}`",
         f"- Provider: `{provider}`",
+        *model_line,
         f"- Mode: `{mode}`",
         f"- Provider passes: `{pass_count}`",
         f"- Head: `{context.head_sha}`",
