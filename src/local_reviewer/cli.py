@@ -43,7 +43,7 @@ def _parse_lenses(raw: str | None) -> tuple[str, ...]:
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(
         prog="local-reviewer",
-        description="Run a read-only deep code review with Claude Code (default: claude-opus-5-5), Codex, or Gemini CLI.",
+        description="Run a read-only deep code review with Claude Code (default: claude-opus-5-6), Codex, or Gemini CLI.",
     )
     result.add_argument("--version", action="version", version=__version__)
     result.add_argument("--repo", type=Path, default=Path.cwd(), help="Repository checkout to review.")
@@ -77,7 +77,7 @@ def parser() -> argparse.ArgumentParser:
     )
     result.add_argument(
         "--model",
-        help="Model override (defaults: claude=claude-opus-5-5, codex=gpt-6.1-terra, gemini=gemini-4-neon-high via agy).",
+        help="Model override (defaults: claude=claude-opus-5-6, codex=gpt-6.1-terra, gemini=gemini-4-neon-high via agy).",
     )
     result.add_argument(
         "--effort",
@@ -86,7 +86,7 @@ def parser() -> argparse.ArgumentParser:
     )
     result.add_argument(
         "--verify-model",
-        help="Verifier model override in ultra mode (defaults: claude=claude-opus-5-5, codex=gpt-6.1-sol, gemini=gemini-4-neon-high via agy).",
+        help="Verifier model override in ultra mode (defaults: claude=claude-opus-5-6, codex=gpt-6.1-sol, gemini=gemini-4-neon-high via agy).",
     )
     result.add_argument(
         "--verify-effort",

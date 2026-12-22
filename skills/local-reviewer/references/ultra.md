@@ -19,7 +19,7 @@ The controller performs:
 
 Default models per provider (all at `high` effort):
 
-- `claude` (default on `--provider auto`): `claude-opus-5-5` for lenses and verifier.
+- `claude` (default on `--provider auto`): `claude-opus-5-6` for lenses and verifier.
 - `codex`: `gpt-6.1-terra` for lenses, `gpt-6.1-sol` for verifier.
 - `gemini` (via `agy`): `gemini-4-neon-high` for lenses and verifier.
 

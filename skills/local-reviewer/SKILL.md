@@ -1,6 +1,6 @@
 ---
 name: local-reviewer
-description: Run a read-only deep code review of a local branch, working tree, commit range, or GitHub pull request using Claude Code (default: claude-opus-5-5), Codex, or Gemini CLI. Use for Local Reviewer, independent PR review, structured blocker-first review, or critical and long PR audits. Do not use for implementing fixes unless separately requested.
+description: "Run a read-only deep code review of a local branch, working tree, commit range, or GitHub pull request using Claude Code (default: claude-opus-5-6), Codex, or Gemini CLI. Use for Local Reviewer, independent PR review, structured blocker-first review, or critical and long PR audits. Do not use for implementing fixes unless separately requested."
 ---
 
 # Local Reviewer
@@ -15,7 +15,7 @@ From the repository being reviewed:
 python3 <plugin-root>/scripts/local-reviewer --provider <provider> [scope]
 ```
 
-Choose the provider from an explicit user request (`claude`, `codex`, or `gemini`). Otherwise use `--provider auto`, which prefers `claude` (`claude-opus-5-5`, effort `high`), then `codex` (`gpt-6.1-terra` for review/lenses and `gpt-6.1-sol` for ultra verification, effort `high`), then `gemini` via `agy` (`gemini-4-neon-high`, effort `high`).
+Choose the provider from an explicit user request (`claude`, `codex`, or `gemini`). Otherwise use `--provider auto`, which prefers `claude` (`claude-opus-5-6`, effort `high`), then `codex` (`gpt-6.1-terra` for review/lenses and `gpt-6.1-sol` for ultra verification, effort `high`), then `gemini` via `agy` (`gemini-4-neon-high`, effort `high`).
 
 `--mode ultra` is the default and runs parallel focused risk lenses plus an evidence-based verifier; read [references/ultra.md](references/ultra.md) before changing that workflow. Use `--mode standard` only when the user explicitly wants a fast single-pass review for a trivial change. `--ultra-passes` caps app/domain parts (default 4, max 8) and `--max-parallel` caps concurrent lens calls (default 4).
 

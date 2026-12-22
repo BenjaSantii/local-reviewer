@@ -77,12 +77,12 @@ class SchemaAndRenderTests(unittest.TestCase):
             context(),
             provider="claude",
             discarded=discarded,
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             effort="high",
         )
 
         self.assertIn("<!-- local-reviewer:claude:head456 -->", output)
-        self.assertIn("Model: `claude-opus-5-5` · effort `high`", output)
+        self.assertIn("Model: `claude-opus-5-6` · effort `high`", output)
         self.assertIn("🔴 BLOCKERS:", output)
         self.assertIn("🟡 SUGERENCIAS DE DISEÑO Y REFACTOR:", output)
         self.assertIn("🟢 CUMPLIMIENTO Y EXTRAS:", output)

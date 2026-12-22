@@ -57,9 +57,10 @@ class ProviderTests(unittest.TestCase):
             self.assertEqual(available_provider("auto"), "gemini")
 
     def test_pinned_default_models_and_aliases(self):
-        self.assertEqual(resolve_model("claude", None), "claude-opus-5-5")
+        self.assertEqual(resolve_model("claude", None), "claude-opus-5-6")
         self.assertEqual(resolve_model("claude", "opus5.5"), "claude-opus-5-5")
-        self.assertEqual(resolve_model("claude", None, role="verify"), "claude-opus-5-5")
+        self.assertEqual(resolve_model("claude", "opus"), "claude-opus-5-6")
+        self.assertEqual(resolve_model("claude", None, role="verify"), "claude-opus-5-6")
         self.assertEqual(resolve_model("codex", None), "gpt-6.1-terra")
         self.assertEqual(resolve_model("codex", None, role="verify"), "gpt-6.1-sol")
         self.assertEqual(resolve_model("gemini", None), "gemini-4-neon-high")
@@ -114,7 +115,7 @@ class ProviderTests(unittest.TestCase):
 
         self.assertEqual(result, REVIEW)
         recorded = args_file.read_text().splitlines()
-        self.assertIn("claude-opus-5-5", recorded)
+        self.assertIn("claude-opus-5-6", recorded)
         self.assertIn("--effort", recorded)
         self.assertIn("high", recorded)
         self.assertEqual(env_file.read_text(), "unset")

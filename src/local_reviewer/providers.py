@@ -21,8 +21,8 @@ PROVIDER_EXECUTABLES: dict[str, str] = {
 
 PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
     "claude": {
-        "model": "claude-opus-5-5",
-        "verify_model": "claude-opus-5-5",
+        "model": "claude-opus-5-6",
+        "verify_model": "claude-opus-5-6",
         "effort": "high",
         "verify_effort": "high",
     },
@@ -41,7 +41,10 @@ PROVIDER_DEFAULTS: dict[str, dict[str, str]] = {
 }
 
 _CLAUDE_MODEL_ALIASES: dict[str, str] = {
-    "opus": "claude-opus-5-5",
+    "opus": "claude-opus-5-6",
+    "opus5.6": "claude-opus-5-6",
+    "opus-5.6": "claude-opus-5-6",
+    "opus-5-6": "claude-opus-5-6",
     "opus5.5": "claude-opus-5-5",
     "opus-5.5": "claude-opus-5-5",
     "opus-5-5": "claude-opus-5-5",

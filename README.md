@@ -1,6 +1,6 @@
 # Local Reviewer
 
-Read-only code review plugin supporting Claude Code (default: `claude-opus-5-5`), Codex (`gpt-6.1-terra` + `gpt-6.1-sol`), and Gemini via Antigravity CLI (`agy`, `gemini-4-neon-high`).
+Read-only code review plugin supporting Claude Code (default: `claude-opus-5-6`), Codex (`gpt-6.1-terra` + `gpt-6.1-sol`), and Gemini via Antigravity CLI (`agy`, `gemini-4-neon-high`).
 
 ## Design
 
@@ -21,7 +21,7 @@ Repository code, PR descriptions, comments, commit messages, specs, and memory a
 - Git
 - GitHub CLI (`gh`) for PR auto-detection or publication
 - At least one authenticated provider:
-  - Claude Code (`claude --print --json-schema`), default on `--provider auto` (`claude-opus-5-5`, effort `high`)
+  - Claude Code (`claude --print --json-schema`), default on `--provider auto` (`claude-opus-5-6`, effort `high`)
   - Codex CLI (`codex exec --output-schema`), defaults to `gpt-6.1-terra` for review/lenses and `gpt-6.1-sol` for ultra verification (effort `high`)
   - Antigravity CLI (`agy --sandbox --output-format json --json-schema`), used by `--provider gemini` (`gemini-4-neon-high`, effort `high`)
 
@@ -32,7 +32,7 @@ No Python package dependency is required for source execution.
 ```bash
 python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer --help
 
-# Auto-detect the current branch PR (defaults to Claude claude-opus-5-5, effort high)
+# Auto-detect the current branch PR (defaults to Claude claude-opus-5-6, effort high)
 python3 ~/agent-kit/plugins/local-reviewer/scripts/local-reviewer
 
 # Explicit providers, models, and scopes
