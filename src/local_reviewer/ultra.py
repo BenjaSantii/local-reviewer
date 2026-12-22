@@ -416,7 +416,7 @@ def _apply_verdicts(
 
     refuted_count = 0
     duplicate_count = 0
-    kept_indices: set[int] = set()
+    reported: set[int] = set()
     blockers: list[dict[str, Any]] = []
     suggestions: list[dict[str, Any]] = []
 
@@ -430,7 +430,8 @@ def _apply_verdicts(
 
         if verdict == "duplicate":
             dup_of = verdict_entry.get("duplicate_of") if verdict_entry else None
-            if isinstance(dup_of, int) and 0 <= dup_of < index and dup_of in kept_indices:
+            if isinstance(dup_of, int) and 0 <= dup_of < index and dup_of in reported:
+                reported.add(index)  # A later duplicate can point at this one.
                 duplicate_count += 1
                 continue
             # Ignore invalid duplicate_of (e.g., pointing to a refuted finding) so bugs are not lost.
@@ -445,7 +446,7 @@ def _apply_verdicts(
         if adjusted in _SEVERITY_RANK:
             finding["severity"] = adjusted
 
-        kept_indices.add(index)
+        reported.add(index)
         if finding["severity"] != "P3":
             blockers.append(finding)
         else:

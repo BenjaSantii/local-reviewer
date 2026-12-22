@@ -11,6 +11,7 @@ from local_reviewer.errors import LocalReviewerError
 from local_reviewer.ultra import (
     LENSES,
     ReviewPart,
+    _apply_verdicts,
     _build_lens_prompt,
     lenses_for,
     run_ultra_review,
@@ -329,6 +330,25 @@ class UltraTests(unittest.TestCase):
                 )
 
         self.assertEqual(calls, ["review"])
+
+    def test_a_duplicate_of_a_duplicate_is_removed_but_one_of_a_refuted_finding_is_kept(self):
+        candidates = [
+            {"_category": "blocker", "severity": "P1", "title": title, "path": "a.ts", "line": line,
+             "explanation": "", "recommendation": ""}
+            for line, title in enumerate(("root", "copy", "copy of copy", "refuted", "copy of refuted"), 1)
+        ]
+        verdicts = [
+            {"index": 0, "verdict": "confirmed"},
+            {"index": 1, "verdict": "duplicate", "duplicate_of": 0},
+            {"index": 2, "verdict": "duplicate", "duplicate_of": 1},
+            {"index": 3, "verdict": "refuted"},
+            {"index": 4, "verdict": "duplicate", "duplicate_of": 3},
+        ]
+
+        blockers, _, refuted, duplicates = _apply_verdicts(candidates, verdicts)
+
+        self.assertEqual([item["title"] for item in blockers], ["root", "copy of refuted"])
+        self.assertEqual((refuted, duplicates), (1, 2))
 
 
 if __name__ == "__main__":
