@@ -37,7 +37,7 @@ Each line shows its new-file line number on the left, then `+` (added), `-` (rem
 
 Return only the JSON object required by the schema, in Spanish (keeping repository/code terminology in English where natural).
 
-- Put P0-P2 defects in `blockers`; put P2-P3 non-blocking improvements in `suggestions`.
+- Put every P0-P2 defect in `blockers` and P3 improvements in `suggestions`.
 - List every file you actually inspected in `coverage.files_reviewed` and disclose anything skipped or unreachable in `coverage.limitations`.
 
 # Your lens: {{LENS_TITLE}}

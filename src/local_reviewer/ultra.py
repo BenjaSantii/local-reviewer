@@ -446,7 +446,7 @@ def _apply_verdicts(
             finding["severity"] = adjusted
 
         kept_indices.add(index)
-        if finding["severity"] in {"P0", "P1"} or (finding["severity"] == "P2" and is_blocker):
+        if finding["severity"] != "P3":
             blockers.append(finding)
         else:
             suggestions.append(finding)

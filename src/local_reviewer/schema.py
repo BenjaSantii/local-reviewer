@@ -22,7 +22,7 @@ def _normalize_finding(item: object, *, category: str) -> dict[str, Any]:
     if missing:
         raise LocalReviewerError(f"A {category} finding is missing: {', '.join(sorted(missing))}.")
     severity = str(item["severity"])
-    allowed = {"P0", "P1", "P2"} if category == "blocker" else {"P2", "P3"}
+    allowed = {"P0", "P1", "P2"} if category == "blocker" else {"P3"}
     if severity not in allowed:
         raise LocalReviewerError(f"Invalid {category} severity: {severity}.")
     line = item["line"]

@@ -74,7 +74,7 @@
       "additionalProperties": false,
       "required": ["severity", "title", "path", "line", "explanation", "recommendation"],
       "properties": {
-        "severity": {"type": "string", "enum": ["P2", "P3"]},
+        "severity": {"type": "string", "enum": ["P3"]},
         "title": {"type": "string"},
         "path": {"type": "string"},
         "line": {"type": ["integer", "null"], "minimum": 1},

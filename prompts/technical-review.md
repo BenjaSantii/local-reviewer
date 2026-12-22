@@ -49,7 +49,7 @@ Every finding's `path` must be one of `changed_files` and `line` must be the exa
 Return only the JSON object required by the provided schema.
 
 - Write findings and summaries in Spanish unless repository terminology requires English.
-- Put P0-P2 defects in `blockers`; put P2-P3 non-blocking improvements in `suggestions`.
+- Put every P0-P2 defect in `blockers` and P3 improvements in `suggestions`.
 - `files_reviewed` must list only files actually inspected.
 - `limitations` must disclose incomplete coverage, unavailable dependencies, tests not run, missing context, or oversized changes.
 - Use `request_changes` when blockers exist, `approve` when there are none and coverage is adequate, or `comment` when no blocker is proven but limitations prevent approval.
