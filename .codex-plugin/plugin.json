@@ -1,6 +1,6 @@
 {
   "name": "local-reviewer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Run read-only local code reviews with Claude Code, Codex or Gemini, in one pass or with parallel risk lenses.",
   "author": {
     "name": "BenjaSantii",

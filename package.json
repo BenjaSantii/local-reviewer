@@ -1,7 +1,7 @@
 {
   "name": "local-reviewer",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "packageManager": "pnpm@9.14.2",
   "scripts": {
     "start": "python3 scripts/local-reviewer",
